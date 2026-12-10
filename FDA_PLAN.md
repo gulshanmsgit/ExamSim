@@ -82,7 +82,17 @@ alankara, spelling, artha vyatyasa.
 
 ## 6. Plan for the FDA mode (steps, in order)
 
-**Status 10 Dec 2026: steps 1–3 built** (not committed yet).
+**Status 10 Dec 2026: steps 1–3 built and pushed (8d85c0d); steps 4–6 built** (not committed yet).
+* Step 4 (part): the SDA GK 26-10-2026 and SDA KEC 27-10-2026 papers are typed in full, both version A1
+  (`tools/pyq_sda2026_gk.py`, `pyq_sda2026_kec.py`). Answers come from KEA's key of 28 Oct, revised 4 Nov
+  (`pyq_sda2026_keys.py`). Both papers are in pyq-p1 and in the KRIES/FDA previous-year sets
+  (`kries_p1.PYQ_ITEMS` +100). The other 2025–26 FDA/SDA papers are still to type.
+* Step 5: `tools/build_fda_mocks.py` → packs/fda-mock-papers.json, subject `FDA Full Mock Papers`.
+  * Real KEA papers kept whole: 6 GK and 3 KEC.
+  * FDA Mock Sets 1–3, Paper 1 and Paper 2. Answers are balanced 25/25/25/25, and the seed is retried until no
+    assertion–reason run has all the same answers.
+* Step 6: `tools/p1_ca_2026_f.py` adds November 2026 and December 2026 (to the 10th), each 30 Karnataka +
+  10 National, in p1-ca and KRIES/FDA A.
 * Exam mode `fda` in index.html: names containing "FDA" are FDA-only, and the paper labels in FDA mode read
   "Paper 1 · General Knowledge" / "Paper 2 · Kannada, English, Computer".
 * `tools/fda_subjects.py` defines the subjects; `tools/build_fda.py` builds the 18 packs: p1-fda-a…o (4,108 Q) and

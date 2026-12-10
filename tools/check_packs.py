@@ -17,7 +17,7 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = Path(__file__).parent.parent
 PACKS = ROOT / "packs"
 LEGACY = {"gpstr-cst-2026-01-days01-02.json"}
-REUSE = {"p2-kries-c.json", "p2-kries-ds.json", "mock-papers.json", "gpstr-subject-mocks.json", "gpstr-unit-pyq-tests.json"}  # packs whose questions may repeat questions of other packs (KRIES C topics pull GPSTR Unit 4 questions)  # older 10-per-topic sample, exempt from set-size and map rules
+REUSE = {"p2-kries-c.json", "p2-kries-ds.json", "mock-papers.json", "fda-mock-papers.json", "gpstr-subject-mocks.json", "gpstr-unit-pyq-tests.json"}  # packs whose questions may repeat questions of other packs (KRIES C topics pull GPSTR Unit 4 questions)  # older 10-per-topic sample, exempt from set-size and map rules
 MOCK_TOPICS = {"Mock tests", "ಮಾದರಿ ಪರೀಕ್ಷೆಗಳು (Mock tests)"}
 KANNADA = re.compile(r"[ಀ-೿]")
 
@@ -71,7 +71,7 @@ for f in sorted(listed):
                         k = app_key(q["question"], vals)
                         if f == "pyq-by-subject.json":  # collects real questions that also sit in topic sets – repeats are by design
                             continue
-                        if k in seen:
+                        if k in seen and seen[k].split(":", 1)[0] not in REUSE:  # full mock papers repeat real papers by design
                             warn(f"{where}: same as {seen[k]}")
                         else:
                             seen[k] = where

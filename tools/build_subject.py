@@ -36,7 +36,7 @@ PACKS = {
     "p1-eng": {"subject": "P1 · General English", "modules": ["p1_eng_a", "p1_eng_b", "p1_eng_c", "p1_eng_d", "p1_eng_e", "p1_eng_f", "p1_eng_g", "p1_eng_h", "p1_eng_i", "p1_eng_j", "p1_eng_k", "p1_eng_l", "p1_eng_m"]},
     "p1-he": {"subject": "P1 · Health Education", "modules": ["p1_he_a", "p1_he_b", "p1_he_c", "p1_he_d", "p1_he_e", "p1_he_f", "p1_he_g", "p1_he_h", "p1_he_i", "p1_he_j"]},
     "p1-ve": {"subject": "P1 · Value Education", "modules": ["p1_ve_a", "p1_ve_b", "p1_ve_c", "p1_ve_d", "p1_ve_e", "p1_ve_f", "p1_ve_g", "p1_ve_h"]},
-    "p1-ca": {"subject": "P1 · Current Affairs", "modules": ["p1_ca_plan_a", "p1_ca_plan_b", "p1_ca_plan_c", "p1_ca_plan_d", "p1_ca_plan_e", "p1_ca_plan_f", "p1_ca_2026", "p1_ca_2026_b", "p1_ca_2026_c", "p1_ca_2026_d", "p1_ca_2026_e", "p1_ca_plan_g", "p1_ca_plan_h", "p1_ca_plan_i", "p1_ca_plan_j", "p1_ca_plan_k"]},
+    "p1-ca": {"subject": "P1 · Current Affairs", "modules": ["p1_ca_plan_a", "p1_ca_plan_b", "p1_ca_plan_c", "p1_ca_plan_d", "p1_ca_plan_e", "p1_ca_plan_f", "p1_ca_2026", "p1_ca_2026_b", "p1_ca_2026_c", "p1_ca_2026_d", "p1_ca_2026_e", "p1_ca_plan_g", "p1_ca_plan_h", "p1_ca_plan_i", "p1_ca_plan_j", "p1_ca_plan_k", "p1_ca_2026_f"]},
     # KRIES Paper 1 topics that are not in the GPSTR syllabus (tools/make_kries_plan.py); questions in Kannada, KEA style
     "p2-kries": {"subject": "P2 · KRIES – Additional Topics", "modules": ["p2_kr_a", "p2_kr_notes"]},
     # KRIES Computer Teacher syllabus 'Computer Fundamentals and C Programming' – one topic per heading (owner's request, 13 Oct 2026)

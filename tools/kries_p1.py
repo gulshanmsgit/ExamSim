@@ -6,7 +6,7 @@ Each topic first PULLS the matching sets that already exist in the bank (GPSTR G
 topics, monthly current affairs – read from the built packs, so they repeat by design; check_packs lets p1-kries-* packs repeat questions).
 New Kannada sets (KEA style) are added by p1_kx_<letter>_new.py modules. Each subject also gets a topic of REAL KEA previous-year questions:
 the 477 general-knowledge questions of the KEA papers in packs/pyq-p1.json (Legislative Council 2024 P1 ×2, GTTC 2024 Assistant GK,
-KEA 2025 HK GK, KEA 2026 HK GK-3), sorted into items A–O by hand (PYQ_ITEMS)."""
+KEA 2025 HK GK, KEA 2026 HK GK-3, KEA SDA 2026 GK), sorted into items A–O by hand (PYQ_ITEMS)."""
 import json
 import re
 import unicodedata
@@ -25,10 +25,10 @@ SUBJECTS = [
          [("p1-ca.json", "Current National Affairs", None), ("p1-ca.json", "Three Wings of the Army", None), ("p1-ca.json", "Abbreviations", None)]),
         ("Karnataka Current Affairs", "(A) Karnataka – government decisions, schemes, appointments, events (January–October 2026)", "High", 1.5,
          [("p1-ca.json", "Current State and National Affairs", [0])] + [("p1-ca.json", f"{m} 2026", [0]) for m in
-          ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October")]),
+          ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")]),
         ("National Current Affairs – Month by Month", "(A) National events of 2026, month by month", "Medium", 1.0,
          [("p1-ca.json", "Current State and National Affairs", [1])] + [("p1-ca.json", f"{m} 2026", [1]) for m in
-          ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October")]),
+          ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")]),
         ("Awards, Books, Films and Sports", "(A) Awards and honours, books and authors, films, sports", "Medium", 0.75,
          [("p1-gk.json", "Awards, Honours and Prizes", None), ("p1-gk.json", "Famous Books and Authors", None), ("p1-ca.json", "Movies", None)]),
         ("Important Days and Events", "(A) National and international days, themes and slogans", "Low", 0.5,
@@ -183,7 +183,9 @@ PYQ_ITEMS = ("GGGGGLGGCA" "FFFFFCCCCK" "CCCCKNCNDD" "HOHOHHOHHO" "HDFGBBBBBB" "B
              "FFFIAIFIFF" "FMGGGGAMNN" "CCCCCCCCCH" "HOGOHHOHHH" "BBBBBBBBBB" "BBBBBDDBCD" "CCAANAGGAE" "FFFIEIIILI" "DDAMBELDDE" "GGGOFFAAI"
              "GGGGGGAEFI" "FIIIFEFFIA" "IBBBBBBBBB" "BBBBBBNCBB" "HGHHHHOHOO" "HOLKKLKEDN" "LLDAALCEAC" "CANCCCNCEC" "FCCCDMALAA" "AAAGAAAAA"
              "LALLLDGGGG" "GGEACCCBCN" "NNAFFIIFFF" "EFFFIOOHHH" "HOOOHHOHAA" "JAMAAAANAN" "KJJKEEIADD" "ADCDGBBBBB" "BBBBBFBBBK" "KMM"
-             "CCCCECCCCC" "FFFIEFFFFF" "FFFFFADLED" "DDBBNBBBBB" "BBBBBBBBBH" "HHHHOOOOOH" "HOAAAAAMLG" "GGGGGGGFID" "DOEBCAAA")
+             "CCCCECCCCC" "FFFIEFFFFF" "FFFFFADLED" "DDBBNBBBBB" "BBBBBBBBBH" "HHHHOOOOOH" "HOAAAAAMLG" "GGGGGGGFID" "DOEBCAAA"
+             # KEA SDA 2026 GK (26 Oct 2026)
+             "FFFFFFFFFI" "FFFFFFFFIO" "OOOOOBBBBB" "BBBBBBBBBB" "KKLNMLJKLK" "LNNAMANCNC" "CCCMNNCCCC" "IAAMKAAAAA" "AAAAAAGGGG" "GLGGGGGGLL")
 
 _cache = {}
 
@@ -230,7 +232,7 @@ def pulled(letter, chunk=25):
                         qs.append(_tuple(q))
                 tag = st["name"].split(" · ", 1)[-1]
                 if src.endswith("2026") and src.split()[0] in ("January", "February", "March", "April", "May", "June", "July", "August",
-                                                                  "September", "October"):
+                                                                  "September", "October", "November", "December"):
                     tag = f"{tag} – {src}"
                 if len(qs) >= 4:
                     out.setdefault(tname, []).append((f"0 · {tag}", qs))
