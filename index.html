@@ -1621,8 +1621,12 @@ const D = { subjects: [], topics: [], sets: [], attempts: [], mocks: [], days: {
 // because plans refer to the same topic IDs (e.g. P2-U6-08). Only the calendar, dates and 'day done' ticks differ per exam.
 const EXAMS = {
   gpstr: { name: 'GPSTR / CST 2026', short: 'GPSTR', doc: 'studyPlan', file: 'gpstr-cst-2026-plan.json' },
-  kries: { name: 'KRIES Computer Teacher 2026', short: 'KRIES', doc: 'studyPlan-kries', file: 'kries-2026-plan.json' }
+  kries: { name: 'KRIES Computer Teacher 2026', short: 'KRIES', doc: 'studyPlan-kries', file: 'kries-2026-plan.json' },
+  fda: { name: 'FDA / SDA 2027 (KEA Group-C)', short: 'FDA', doc: 'studyPlan-fda', file: 'fda-2027-plan.json' }
 };
+// Paper names per exam: GPSTR/KRIES Paper 2 is computer science; FDA Paper 2 is Kannada, English and Computer
+const paperLabel = k => (planKeyOf(D.plan) === 'fda' ? { p1: 'Paper 1 · General Knowledge', p2: 'Paper 2 · Kannada, English, Computer' }
+  : { p1: 'Paper 1 · General', p2: 'Paper 2 · Computer Science' })[k];
 const examKey = () => (D.prefs.examMode in EXAMS ? D.prefs.examMode : 'gpstr');
 const planKeyOf = sp => (sp && sp.key in EXAMS ? sp.key : 'gpstr');
 // 'Day done' ticks are stored per exam so that the same date in two plans is ticked separately (GPSTR keeps the old keys)
@@ -1717,8 +1721,9 @@ function examScope() {
   if (_scopeOf !== D.plan) { _scope = new Set(planRows().map(r => r.id)); _scopeOf = D.plan; }
   return _scope;
 }
-// Material that belongs to one exam by name: anything called "KRIES …" is KRIES-only; the GPSTR full mock papers are GPSTR-only
-const ownExam = name => /KRIES/i.test(name || '') ? 'kries' : /^Full Mock Papers$|GPSTR/i.test(name || '') ? 'gpstr' : null;
+// Material that belongs to one exam by name: anything called "KRIES …" is KRIES-only, "… FDA …" is FDA-only (owner, 10 Dec 2026);
+// the GPSTR full mock papers are GPSTR-only
+const ownExam = name => /KRIES/i.test(name || '') ? 'kries' : /\bFDA\b/.test(name || '') ? 'fda' : /^Full Mock Papers$|GPSTR/i.test(name || '') ? 'gpstr' : null;
 const examMismatch = name => { const o = ownExam(name); return !!(o && D.plan && o !== planKeyOf(D.plan)); };
 // Topics with no plan ID (monthly current affairs, previous-year papers, your own topics) belong to every exam – unless named for the other one
 const inScopeT = t => {
@@ -2224,7 +2229,7 @@ const LS_LIBCLOSED = 'examsim.libclosed';
 function libraryHTML() {
   const closed = lsGet(LS_LIBCLOSED, []) || [];
   const scopeNote = examScope() ? `<p class="small muted" style="margin:0 0 10px">🎯 ${esc(EXAMS[planKeyOf(D.plan)].name)} mode – showing only its syllabus (${plural(examScope().size, 'topic')}). Switch exam in <a href="#" data-profile>Profile</a>.</p>` : '';
-  return scopeNote + [[1, 'Paper 1 · General'], [2, 'Paper 2 · Computer Science'], [0, 'My subjects']].map(([p, title]) => {
+  return scopeNote + [[1, paperLabel('p1')], [2, paperLabel('p2')], [0, 'My subjects']].map(([p, title]) => {
     const list = D.subjects.filter(s => paperOf(s) === p && inScopeS(s));
     if (!list.length) return '';
     const nQ = D.sets.filter(x => list.some(s => s.id === x.subjectId)).reduce((n, x) => n + (x.count || 0), 0);
@@ -2626,7 +2631,7 @@ function renderPlan() {
   if (PL.tab === 'days') { body.innerHTML = planDaysHTML(); wireDayBlocks(body); }
   else if (PL.tab === 'subjects') {
     const papers = planPapers(), key = papers.length === 1 ? papers[0] : PL.paper === 'p2' ? 'p2' : 'p1';
-    body.innerHTML = (papers.length > 1 ? `<div class="seg" style="margin-bottom:10px"><button data-ppaper="p1" class="${key === 'p1' ? 'on' : ''}">Paper 1 · General</button><button data-ppaper="p2" class="${key === 'p2' ? 'on' : ''}">Paper 2 · Computer Science</button></div>` : '') + planSheetHTML(key);
+    body.innerHTML = (papers.length > 1 ? `<div class="seg" style="margin-bottom:10px"><button data-ppaper="p1" class="${key === 'p1' ? 'on' : ''}">${paperLabel('p1')}</button><button data-ppaper="p2" class="${key === 'p2' ? 'on' : ''}">${paperLabel('p2')}</button></div>` : '') + planSheetHTML(key);
   } else {
     const p1 = planStats(planRows('p1')), p2 = planStats(planRows('p2'));
     const both = planPapers().length > 1;
@@ -4014,7 +4019,7 @@ async function practiseTopic(tid, btn) {
 // A calendar day's tasks grouped by paper and subject, so it is clear which subjects are active that day
 function dayGroups(d) {
   const out = [];
-  for (const [k, label] of [['p2', 'Paper 2 · Computer Science'], ['p1', 'Paper 1 · General']]) {
+  for (const [k, label] of [['p2', paperLabel('p2')], ['p1', paperLabel('p1')]]) {
     const subs = new Map(), extra = [], missing = [];
     for (const task of dayTasks(d, k)) {
       const id = taskId(task), t = id && planTopic(id), name = task.replace(/^P[12]-[A-Z0-9]+-\d+\s+/, '');
@@ -5052,7 +5057,7 @@ function renderSyllabus() {
   if (!s) return goHome();
   const st = sylSubject(s), off = st && st.official, day = TD.date || dayKey(), dayIds = new Set((calRowFor(day) && dayPlanIds(calRowFor(day))) || []);
   let h = crumbs([['Library', 'home'], [s.name, 'subject:' + s.id], ['Syllabus']])
-    + `<div class="page-head"><h1>${esc(subjIcon(s))} ${esc(displayName(s))}</h1></div><div class="kind">Syllabus · ${esc(s.name.startsWith('P2') ? 'Paper 2 · Computer Science' : 'Paper 1 · General')}</div>`;
+    + `<div class="page-head"><h1>${esc(subjIcon(s))} ${esc(displayName(s))}</h1></div><div class="kind">Syllabus · ${esc(paperLabel(s.name.startsWith('P2') ? 'p2' : 'p1'))}</div>`;
   if (off) {
     h += `<div class="card"><div class="row" style="margin-bottom:6px"><h2 style="margin:0;flex:1">Official syllabus</h2><span class="small muted">GPSTR / CST 2026</span></div>
       ${off.heading ? `<div class="syl-head">${esc(off.heading)}</div>` : ''}

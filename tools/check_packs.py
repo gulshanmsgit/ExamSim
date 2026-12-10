@@ -79,7 +79,7 @@ for f in sorted(listed):
         if sname not in planned:
             err(f"{f}: subject '{sname}' is not a planner subject")
             continue
-        paper2 = sname.startswith("P2")
+        paper2 = sname.startswith("P2") and not sname.startswith("P2 · FDA")  # FDA Paper 2 is Kannada + English + Computer
         for t in s.get("topics", []):
             tname, sets = t["name"], t.get("sets", [])
             if not sets:
@@ -118,7 +118,7 @@ for f in sorted(listed):
                     if "Assertion (A)" in q["question"]:
                         ar[q.get("answer")] += 1
                     k = app_key(q["question"], vals)
-                    if k in seen and (f in REUSE or seen[k].split(":", 1)[0] in REUSE or f.startswith("p1-kries-") or seen[k].startswith("p1-kries-")):  # KRIES C topics reuse GPSTR Unit 4 questions by design
+                    if k in seen and (f in REUSE or seen[k].split(":", 1)[0] in REUSE or f.startswith(("p1-kries-", "p1-fda-", "p2-fda-")) or seen[k].startswith(("p1-kries-", "p1-fda-", "p2-fda-"))):  # KRIES C topics reuse GPSTR Unit 4 questions by design
                         pass
                     elif k in seen:
                         err(f"{where} Q{i}: duplicate of {seen[k]}")

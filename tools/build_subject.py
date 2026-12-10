@@ -100,6 +100,9 @@ EXTRA_SUBJECTS["GPSTR Unit Tests (Previous-Year)"] = {"icon": "📚", "topics": 
                                                      "group": "④ Full mock papers"}
 EXTRA_SUBJECTS.update(kries_p1.extra_subjects())
 PACKS.update(kries_p1.build_packs())
+# FDA / SDA 2027 subjects (tools/fda_subjects.py) – built by tools/build_fda.py, listed here so check_packs knows them
+import fda_subjects  # noqa: E402
+EXTRA_SUBJECTS.update(fda_subjects.extra_subjects())
 
 
 def build(key):
