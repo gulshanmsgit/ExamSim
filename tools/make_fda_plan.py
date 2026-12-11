@@ -37,6 +37,56 @@ PAPERS = [("klc_asst_p1_2024", "Legislative Council Asst 2024"), ("vao_p1_2024",
 RECENT = 4  # the last 4 papers (May – Oct 2026) show the direction of the trend
 
 
+def level(avg, high, medium):
+    return "High" if avg >= high else "Medium" if avg >= medium else "Low"
+
+
+KEC_TALLY = TOOLS / "fda_analysis" / "kec_tally.tsv"
+# kec_tally.tsv rows in exam order (oldest first)
+KEC_PAPERS = [("klc_asst_kec_2024", "Legislative Council Asst 2024"), ("hk_kec_21dec25", "HK 21 Dec 2025"),
+              ("nhk_kec_11jan26", "NHK 11 Jan 2026"), ("nhk_kec_25jan26", "NHK 25 Jan 2026"), ("hk_kec_22feb26", "HK 22 Feb 2026"),
+              ("hk_kec_27apr26", "HK 27 Apr 2026")]
+KEC_AREAS = [("General English (Q36–70)", [("E_grammar", "Grammar – tenses, articles, prepositions, parts of speech"),
+                                           ("E_vocab", "Vocabulary – synonyms, antonyms, one-word, idioms, spelling"),
+                                           ("E_arrange_compr", "Sentence arrangement, cloze, comprehension"),
+                                           ("E_error_punct", "Error spotting and punctuation"),
+                                           ("E_voice_speech", "Active/passive voice, reported speech")]),
+             ("Computer Knowledge (Q71–100)", [("C_hardware_numbers", "Hardware, memory, number systems"),
+                                               ("C_msoffice", "MS Office – Word, Excel, PowerPoint"),
+                                               ("C_internet_network", "Internet, e-mail, networks"),
+                                               ("C_software_os", "Software, operating systems, DBMS"),
+                                               ("C_security_ai_abbr", "Cyber security, AI, abbreviations")])]
+# General Kannada sub-areas of the KEA SDA paper of 27 Oct 2026 (fda_analysis/kan_sda.txt; the only Kannada section read item by item)
+KAN_SDA = [("Parts of speech – nama, sarvanama, avyaya, dhatu, kriyapada", 8), ("Sentence and poem-line rearrangement", 4),
+           ("Letters, punctuation, Kannada numerals, spelling", 4), ("Chandassu, alankara, prayoga, artha vyatyasa", 4),
+           ("Varnamale – gunitakshara, uchcharana sthana", 3), ("Linga, vachana, vibhakti", 3), ("Proverbs and English→Kannada words", 3),
+           ("Sandhi", 2), ("Jodunudi", 2), ("Gramya – granthika", 2)]
+KEC_RECENT = 3
+
+
+def p2_trend():
+    """Paper 2 weightage: Kannada sub-areas from the SDA 2026 paper, English and Computer from the hand tally of 6 KEC papers."""
+    lines = KEC_TALLY.read_text(encoding="utf-8").split(chr(10))
+    head = lines[0].split(chr(9))
+    rows = {r[0]: dict(zip(head[1:], map(int, r[1:]))) for r in (ln.split(chr(9)) for ln in lines[1:] if ln.strip())}
+    assert set(rows) == {k for k, _ in KEC_PAPERS}, set(rows) ^ {k for k, _ in KEC_PAPERS}
+    areas = [{"group": "General Kannada (Q1–35) · SDA 27 Oct 2026", "label": lbl, "items": "", "values": [n], "avg": n, "min": n, "max": n,
+              "recent": n, "level": level(n, 4, 2)} for lbl, n in KAN_SDA]
+    for group, cols in KEC_AREAS:
+        part = []
+        for col, lbl in cols:
+            v = [rows[k][col] for k, _ in KEC_PAPERS]
+            avg = round(sum(v) / len(v), 1)
+            part.append({"group": group, "label": lbl, "items": "", "values": v, "avg": avg, "min": min(v), "max": max(v),
+                         "recent": round(sum(v[-KEC_RECENT:]) / KEC_RECENT, 1), "level": level(avg, 7, 4)})
+        areas += sorted(part, key=lambda a: -a["avg"])
+    return {"paper": "p2", "title": "Paper 2 weightage · what KEA asks in Kannada, English and Computer",
+            "papers": [lbl for _, lbl in KEC_PAPERS], "recentN": KEC_RECENT, "areas": areas,
+            "note": "Always 35 Kannada + 35 English + 30 Computer. Kannada rows: the SDA paper of 27 Oct 2026. English and Computer: "
+                    f"average of 6 KEA KEC papers (2024 – Apr 2026); ↑/↓ = the last {KEC_RECENT} papers asked noticeably more/less. "
+                    "Some computer questions per paper were unreadable, so Computer rows add up to ~24."}
+
+
 def p1_trend():
     """Paper 1 weightage per area from the hand tally of 10 KEA Group-C GK papers (FDA_PLAN.md §3), for the plan banner."""
     lines = TALLY.read_text(encoding="utf-8").split(chr(10))
@@ -46,8 +96,9 @@ def p1_trend():
     areas = []
     for col, label, items in AREAS:
         v = [rows[k][col] for k, _ in PAPERS]
-        areas.append({"label": label, "items": items, "values": v, "avg": round(sum(v) / len(v), 1), "min": min(v), "max": max(v),
-                      "recent": round(sum(v[-RECENT:]) / RECENT, 1)})
+        avg = round(sum(v) / len(v), 1)
+        areas.append({"label": label, "items": items, "values": v, "avg": avg, "min": min(v), "max": max(v),
+                      "recent": round(sum(v[-RECENT:]) / RECENT, 1), "level": level(avg, 8, 3)})
     areas.sort(key=lambda a: -a["avg"])
     return {"paper": "p1", "title": "Paper 1 weightage · trend of 10 KEA Group-C GK papers",
             "papers": [lbl for _, lbl in PAPERS], "recentN": RECENT, "areas": areas,
@@ -191,7 +242,7 @@ def main():
             "key": "fda", "title": "FDA / SDA 2027 study plan", "examDate": EXAM.isoformat(),
             "exams": [{"paper": "Kannada test (if needed)", "date": "2027-01-08"}, {"paper": "FDA Paper 1 & 2", "date": "2027-01-10"},
                       {"paper": "SDA", "date": "2027-01-17"}],
-            "papers": ["p1", "p2"], "marks": marks, "trend": p1_trend(),
+            "papers": ["p1", "p2"], "marks": marks, "trend": p1_trend(), "trends": {"p1": p1_trend(), "p2": p2_trend()},
             "notes": ["Each paper: 100 questions, 100 marks, 2 hours, OMR. −0.25 for a wrong answer and −0.25 for a question left unshaded "
                       "(shade the 5th circle to skip without penalty). 35 % in each paper to qualify; rank = Paper 1 + Paper 2.",
                       "Paper 1 weights are the average of 10 KEA Group-C GK papers (2024 – Oct 2026); Paper 2 is always 35 Kannada + 35 English + 30 Computer.",

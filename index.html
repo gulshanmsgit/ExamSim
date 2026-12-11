@@ -366,6 +366,8 @@ tr.tot td{border-top:2px solid var(--border)}
 .wtrend .tr-bar{height:8px;border-radius:99px;background:var(--grey-bg);overflow:hidden}
 .wtrend .tr-bar i{display:block;height:100%;background:var(--primary);border-radius:99px}
 .wtrend .tr-num{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:118px;text-align:right}
+.wtrend .tr-group{font-weight:600;font-size:.85rem;margin:10px 0 2px;color:var(--muted)}
+.wtrend .pill{font-size:.7rem;padding:1px 6px}.wtrend .tr-high{background:var(--red-bg);color:var(--red)}.wtrend .tr-medium{background:var(--orange-bg);color:var(--orange)}.wtrend .tr-low{background:var(--grey-bg);color:var(--muted)}
 .wtrend .up{color:var(--green)}.wtrend .down{color:var(--red)}
 @media (max-width:560px){.wtrend .tr-row{grid-template-columns:1fr auto}.wtrend .tr-bar{grid-column:1/-1;order:3}}
 .day>summary{margin-bottom:6px}
@@ -2631,7 +2633,7 @@ function renderPlan() {
     <div class="card plan-sum"><div class="row" style="gap:6px 18px"><span>${left != null ? `<b>${left}</b> days left` : ''}</span><span>${where}</span>
       <span><b>${all.done}</b> / ${all.total} topics done${all.overdue ? ` · <span class="od">${all.overdue} overdue</span>` : ''}</span></div>
       <div class="goal-bar" style="margin-top:8px" title="${all.pct}% of planner topics completed"><i style="width:${all.pct}%"></i></div></div>
-    ${planTrendHTML()}
+    ${PL.tab !== 'subjects' ? planTrendHTML('p1') : ''}
     ${planModeCard()}
     <div class="tabs plan-tabs">${tabs.map(([k, l]) => `<button class="tab ${PL.tab === k ? 'active' : ''}" data-ptab="${k}">${l}</button>`).join('')}</div><div id="planBody"></div>`;
   el.innerHTML = h;
@@ -2639,7 +2641,7 @@ function renderPlan() {
   if (PL.tab === 'days') { body.innerHTML = planDaysHTML(); wireDayBlocks(body); }
   else if (PL.tab === 'subjects') {
     const papers = planPapers(), key = papers.length === 1 ? papers[0] : PL.paper === 'p2' ? 'p2' : 'p1';
-    body.innerHTML = (papers.length > 1 ? `<div class="seg" style="margin-bottom:10px"><button data-ppaper="p1" class="${key === 'p1' ? 'on' : ''}">${paperLabel('p1')}</button><button data-ppaper="p2" class="${key === 'p2' ? 'on' : ''}">${paperLabel('p2')}</button></div>` : '') + planSheetHTML(key);
+    body.innerHTML = (papers.length > 1 ? `<div class="seg" style="margin-bottom:10px"><button data-ppaper="p1" class="${key === 'p1' ? 'on' : ''}">${paperLabel('p1')}</button><button data-ppaper="p2" class="${key === 'p2' ? 'on' : ''}">${paperLabel('p2')}</button></div>` : '') + planTrendHTML(key) + planSheetHTML(key);
   } else {
     const p1 = planStats(planRows('p1')), p2 = planStats(planRows('p2'));
     const both = planPapers().length > 1;
@@ -2656,25 +2658,32 @@ function renderPlan() {
 // Paper 1 weightage by previous-year trend (studyPlan.trend, built by tools/make_fda_plan.py from the hand tally of KEA papers).
 // A plan imported before the trend existed gets it from the plan pack on the site, once per session.
 const TREND = {};
-function planTrendHTML() {
-  const key = planKeyOf(D.plan), t = D.plan.trend || TREND[key];
-  if (!t) {
-    if (!(key in TREND)) {
-      TREND[key] = null;
-      fetch('packs/' + EXAMS[key].file, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(p => {
-        const tr = p && p.studyPlan && p.studyPlan.trend;
-        if (tr && tr.areas) { TREND[key] = tr; if (D.plan && planKeyOf(D.plan) === key && !$('#plan').hidden) renderPlan(); }
-      }).catch(() => {});
-    }
-    return '';
+function planTrend(paper) { // one paper's trend: from the imported plan, else from the plan pack on the site (fetched once)
+  const key = planKeyOf(D.plan), own = D.plan.trends ? D.plan.trends[paper] : paper === 'p1' ? D.plan.trend : null;
+  if (own) return own;
+  if (!(key in TREND)) {
+    TREND[key] = null;
+    fetch('packs/' + EXAMS[key].file, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(p => {
+      const sp = p && p.studyPlan, tr = sp && (sp.trends || (sp.trend ? { p1: sp.trend } : null));
+      if (tr) { TREND[key] = tr; if (D.plan && planKeyOf(D.plan) === key && !$('#plan').hidden) renderPlan(); }
+    }).catch(() => {});
   }
+  return TREND[key] && TREND[key][paper];
+}
+function planTrendHTML(paper) {
+  const t = planTrend(paper);
+  if (!t || !t.areas) return '';
   const top = Math.max(...t.areas.map(a => a.max)) || 1;
+  let group = null;
   const rows = t.areas.map(a => {
-    const d = a.recent - a.avg, arrow = d >= 1 ? `<span class="up" title="Last ${t.recentN} papers: ${a.recent} Q">↑</span>` : d <= -1 ? `<span class="down" title="Last ${t.recentN} papers: ${a.recent} Q">↓</span>` : '';
-    const per = (t.papers || []).map((n, i) => `${n}: ${a.values[i]}`).join('\n');
-    return `<div class="tr-row" title="${esc(per)}"><span>${esc(a.label)} <span class="muted small">(${esc(a.items)})</span></span>
+    const d = a.recent - a.avg, tip = `Last ${t.recentN} papers: ${a.recent} Q`, many = a.values.length > 1;
+    const arrow = many && d >= 1 ? `<span class="up" title="${tip}">↑</span>` : many && d <= -1 ? `<span class="down" title="${tip}">↓</span>` : '';
+    const per = many ? (t.papers || []).map((n, i) => `${n}: ${a.values[i]}`).join('\n') : '';
+    const head = a.group && a.group !== group ? `<div class="tr-group">${esc(group = a.group)}</div>` : '';
+    const lvl = a.level ? `<span class="pill tr-${a.level.toLowerCase()}">${esc(a.level)}</span> ` : '';
+    return `${head}<div class="tr-row" title="${esc(per)}"><span>${lvl}${esc(a.label)}${a.items ? ` <span class="muted small">(${esc(a.items)})</span>` : ''}</span>
       <div class="tr-bar"><i style="width:${Math.round(a.avg / top * 100)}%"></i></div>
-      <span class="tr-num"><b>~${Math.round(a.avg)}</b> Q <span class="muted small">${a.min}–${a.max}</span> ${arrow}</span></div>`;
+      <span class="tr-num"><b>~${Math.round(a.avg)}</b> Q${a.min !== a.max ? ` <span class="muted small">${a.min}–${a.max}</span>` : ''} ${arrow}</span></div>`;
   }).join('');
   return `<details class="card wtrend" open><summary>${esc(t.title)}</summary><div style="margin-top:8px">${rows}</div>
     <p class="small muted" style="margin:8px 0 0">${esc(t.note || '')}</p></details>`;
