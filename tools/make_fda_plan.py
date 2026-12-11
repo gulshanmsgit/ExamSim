@@ -21,6 +21,38 @@ import fda_subjects as F  # noqa: E402
 import kries_p1  # noqa: E402
 
 OUT = ROOT / "packs" / "fda-2027-plan.json"
+TALLY = TOOLS / "fda_analysis" / "gk_tally.tsv"
+# gk_tally.tsv column → (area shown on the Study plan banner, FDA Paper 1 items)
+AREAS = [("SCI", "General science", "B"), ("CA", "Current affairs", "A"), ("HIS", "History of India", "F"),
+         ("MA", "Mental ability + SSLC arithmetic", "O, H"), ("GEO", "Geography (India + Karnataka)", "C"),
+         ("POL", "Constitution & public administration", "G"), ("RD", "Rural development, Panchayat Raj, co-ops", "L"),
+         ("KHIS", "Karnataka social & cultural history", "I"), ("ECO", "Indian economy", "K"), ("ENV", "Environment", "N"),
+         ("KECO", "Karnataka economy", "K"), ("SOC", "Social science / Indian society", "D, E"),
+         ("ST", "Science & technology in administration", "M"), ("LR", "Land reforms & social change", "J")]
+# tally rows in exam order (oldest first) and their labels
+PAPERS = [("klc_asst_p1_2024", "Legislative Council Asst 2024"), ("vao_p1_2024", "VAO 2024"),
+          ("hk_gk_21dec25", "HK 21 Dec 2025"), ("nhk_gk_11jan26", "NHK 11 Jan 2026"), ("nhk_gk_25jan26", "NHK 25 Jan 2026"),
+          ("hk_gk_22feb26", "HK 22 Feb 2026"), ("hk_gk_09may26", "HK 9 May 2026"), ("nhk_gk_10may26", "NHK 10 May 2026"),
+          ("hk_gk_04jul26", "HK 4 Jul 2026"), ("sda_gk_26oct26_blocks", "SDA 26 Oct 2026")]
+RECENT = 4  # the last 4 papers (May – Oct 2026) show the direction of the trend
+
+
+def p1_trend():
+    """Paper 1 weightage per area from the hand tally of 10 KEA Group-C GK papers (FDA_PLAN.md §3), for the plan banner."""
+    lines = TALLY.read_text(encoding="utf-8").split(chr(10))
+    head = lines[0].split(chr(9))
+    rows = {r[0]: dict(zip(head[1:], map(int, r[1:]))) for r in (ln.split(chr(9)) for ln in lines[1:] if ln.strip())}
+    assert set(rows) == {k for k, _ in PAPERS}, set(rows) ^ {k for k, _ in PAPERS}
+    areas = []
+    for col, label, items in AREAS:
+        v = [rows[k][col] for k, _ in PAPERS]
+        areas.append({"label": label, "items": items, "values": v, "avg": round(sum(v) / len(v), 1), "min": min(v), "max": max(v),
+                      "recent": round(sum(v[-RECENT:]) / RECENT, 1)})
+    areas.sort(key=lambda a: -a["avg"])
+    return {"paper": "p1", "title": "Paper 1 weightage · trend of 10 KEA Group-C GK papers",
+            "papers": [lbl for _, lbl in PAPERS], "recentN": RECENT, "areas": areas,
+            "note": "Questions per 100, counted by hand from each paper (2024 – Oct 2026). Bar = average; ↑/↓ = the last "
+                    f"{RECENT} papers asked noticeably more/less. A few questions per paper were unreadable, so rows add up to ~96."}
 START, LEARN_END, EXAM = dt.date(2026, 12, 11), dt.date(2027, 1, 2), dt.date(2027, 1, 10)
 WEEKDAY_H, WEEKEND_H = 4.0, 7.0
 P1_SHARE_OF_DAY = 0.62
@@ -159,7 +191,7 @@ def main():
             "key": "fda", "title": "FDA / SDA 2027 study plan", "examDate": EXAM.isoformat(),
             "exams": [{"paper": "Kannada test (if needed)", "date": "2027-01-08"}, {"paper": "FDA Paper 1 & 2", "date": "2027-01-10"},
                       {"paper": "SDA", "date": "2027-01-17"}],
-            "papers": ["p1", "p2"], "marks": marks,
+            "papers": ["p1", "p2"], "marks": marks, "trend": p1_trend(),
             "notes": ["Each paper: 100 questions, 100 marks, 2 hours, OMR. −0.25 for a wrong answer and −0.25 for a question left unshaded "
                       "(shade the 5th circle to skip without penalty). 35 % in each paper to qualify; rank = Paper 1 + Paper 2.",
                       "Paper 1 weights are the average of 10 KEA Group-C GK papers (2024 – Oct 2026); Paper 2 is always 35 Kannada + 35 English + 30 Computer.",

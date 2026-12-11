@@ -361,6 +361,13 @@ tr.tot td{border-top:2px solid var(--border)}
 .nt-text{width:100%;font-family:ui-monospace,Consolas,monospace;font-size:.88rem;line-height:1.5;min-height:260px}
 .nt-prev{border:1px dashed var(--border);border-radius:10px;padding:12px;min-height:200px}
 .plan-sum{padding:12px 16px}
+.wtrend>summary{cursor:pointer;font-weight:600}
+.wtrend .tr-row{display:grid;grid-template-columns:minmax(140px,1.2fr) 2fr auto;gap:2px 10px;align-items:center;padding:3px 0;font-size:.88rem}
+.wtrend .tr-bar{height:8px;border-radius:99px;background:var(--grey-bg);overflow:hidden}
+.wtrend .tr-bar i{display:block;height:100%;background:var(--primary);border-radius:99px}
+.wtrend .tr-num{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:118px;text-align:right}
+.wtrend .up{color:var(--green)}.wtrend .down{color:var(--red)}
+@media (max-width:560px){.wtrend .tr-row{grid-template-columns:1fr auto}.wtrend .tr-bar{grid-column:1/-1;order:3}}
 .day>summary{margin-bottom:6px}
 .day.is-today>summary,.day[open]>summary{border-color:var(--primary)}
 .day.st-done>summary{border-left:5px solid var(--green)}
@@ -2624,6 +2631,7 @@ function renderPlan() {
     <div class="card plan-sum"><div class="row" style="gap:6px 18px"><span>${left != null ? `<b>${left}</b> days left` : ''}</span><span>${where}</span>
       <span><b>${all.done}</b> / ${all.total} topics done${all.overdue ? ` · <span class="od">${all.overdue} overdue</span>` : ''}</span></div>
       <div class="goal-bar" style="margin-top:8px" title="${all.pct}% of planner topics completed"><i style="width:${all.pct}%"></i></div></div>
+    ${planTrendHTML()}
     ${planModeCard()}
     <div class="tabs plan-tabs">${tabs.map(([k, l]) => `<button class="tab ${PL.tab === k ? 'active' : ''}" data-ptab="${k}">${l}</button>`).join('')}</div><div id="planBody"></div>`;
   el.innerHTML = h;
@@ -2645,6 +2653,32 @@ function renderPlan() {
 }
 
 // How the plan is followed: by date (calendar from the planner, or built from your own start and exam dates) or by subject
+// Paper 1 weightage by previous-year trend (studyPlan.trend, built by tools/make_fda_plan.py from the hand tally of KEA papers).
+// A plan imported before the trend existed gets it from the plan pack on the site, once per session.
+const TREND = {};
+function planTrendHTML() {
+  const key = planKeyOf(D.plan), t = D.plan.trend || TREND[key];
+  if (!t) {
+    if (!(key in TREND)) {
+      TREND[key] = null;
+      fetch('packs/' + EXAMS[key].file, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(p => {
+        const tr = p && p.studyPlan && p.studyPlan.trend;
+        if (tr && tr.areas) { TREND[key] = tr; if (D.plan && planKeyOf(D.plan) === key && !$('#plan').hidden) renderPlan(); }
+      }).catch(() => {});
+    }
+    return '';
+  }
+  const top = Math.max(...t.areas.map(a => a.max)) || 1;
+  const rows = t.areas.map(a => {
+    const d = a.recent - a.avg, arrow = d >= 1 ? `<span class="up" title="Last ${t.recentN} papers: ${a.recent} Q">↑</span>` : d <= -1 ? `<span class="down" title="Last ${t.recentN} papers: ${a.recent} Q">↓</span>` : '';
+    const per = (t.papers || []).map((n, i) => `${n}: ${a.values[i]}`).join('\n');
+    return `<div class="tr-row" title="${esc(per)}"><span>${esc(a.label)} <span class="muted small">(${esc(a.items)})</span></span>
+      <div class="tr-bar"><i style="width:${Math.round(a.avg / top * 100)}%"></i></div>
+      <span class="tr-num"><b>~${Math.round(a.avg)}</b> Q <span class="muted small">${a.min}–${a.max}</span> ${arrow}</span></div>`;
+  }).join('');
+  return `<details class="card wtrend" open><summary>${esc(t.title)}</summary><div style="margin-top:8px">${rows}</div>
+    <p class="small muted" style="margin:8px 0 0">${esc(t.note || '')}</p></details>`;
+}
 function planModeCard() {
   const key = planKeyOf(D.plan), sp = D.plans[key] || D.plan, byS = subjectWise(), auto = D.plan.autoBuilt;
   const cal0 = (sp.calendar || [])[0], s0 = auto ? auto.start : dayKey() > (cal0 ? cal0.date : '') ? dayKey() : cal0.date;

@@ -6,7 +6,7 @@ Each topic first PULLS the matching sets that already exist in the bank (GPSTR G
 topics, monthly current affairs – read from the built packs, so they repeat by design; check_packs lets p1-kries-* packs repeat questions).
 New Kannada sets (KEA style) are added by p1_kx_<letter>_new.py modules. Each subject also gets a topic of REAL KEA previous-year questions:
 the 477 general-knowledge questions of the KEA papers in packs/pyq-p1.json (Legislative Council 2024 P1 ×2, GTTC 2024 Assistant GK,
-KEA 2025 HK GK, KEA 2026 HK GK-3, KEA SDA 2026 GK), sorted into items A–O by hand (PYQ_ITEMS)."""
+KEA 2025 HK GK, KEA 2026 HK GK-3, KEA SDA 2026 GK, KEA 2026 NHK GK-1), sorted into items A–O by hand (PYQ_ITEMS)."""
 import json
 import re
 import unicodedata
@@ -185,7 +185,9 @@ PYQ_ITEMS = ("GGGGGLGGCA" "FFFFFCCCCK" "CCCCKNCNDD" "HOHOHHOHHO" "HDFGBBBBBB" "B
              "LALLLDGGGG" "GGEACCCBCN" "NNAFFIIFFF" "EFFFIOOHHH" "HOOOHHOHAA" "JAMAAAANAN" "KJJKEEIADD" "ADCDGBBBBB" "BBBBBFBBBK" "KMM"
              "CCCCECCCCC" "FFFIEFFFFF" "FFFFFADLED" "DDBBNBBBBB" "BBBBBBBBBH" "HHHHOOOOOH" "HOAAAAAMLG" "GGGGGGGFID" "DOEBCAAA"
              # KEA SDA 2026 GK (26 Oct 2026)
-             "FFFFFFFFFI" "FFFFFFFFIO" "OOOOOBBBBB" "BBBBBBBBBB" "KKLNMLJKLK" "LNNAMANCNC" "CCCMNNCCCC" "IAAMKAAAAA" "AAAAAAGGGG" "GLGGGGGGLL")
+             "FFFFFFFFFI" "FFFFFFFFIO" "OOOOOBBBBB" "BBBBBBBBBB" "KKLNMLJKLK" "LNNAMANCNC" "CCCMNNCCCC" "IAAMKAAAAA" "AAAAAAGGGG" "GLGGGGGGLL"
+             # KEA 2026 GK-1 (NHK, 11 Jan 2026)
+             "FFIIFFFFFF" "EJLLKKKAKK" "KBDGDDGABN" "FFFFFFICHH" "OOHOHNOHHO" "HHOBBBBBBB" "BBBBBBNBCC" "CCNCLCCCCC" "CNNGACALAA" "AAA")
 
 _cache = {}
 
@@ -241,9 +243,10 @@ def pulled(letter, chunk=25):
                     notes.setdefault(tname, []).append(n)
     real = [_tuple(q) for item, q in pyq_questions() if item == letter and _key(q["question"], list(q["options"].values())) not in seen]
     from p1_kx_pyq26 import PYQ26  # unused KEA 2026 GK questions sorted by item
+    typed = {q["source"].rsplit(" · ", 1)[0] for _item, q in pyq_questions()}  # papers now typed in full in pyq-p1.json
     for t in PYQ26.get(letter, []):
         k = _key(t[0], t[1])
-        if k not in seen:
+        if k not in seen and t[4].rsplit(" · ", 1)[0] not in typed:
             seen.add(k)
             real.append(t)
     for i in range(0, len(real), chunk):

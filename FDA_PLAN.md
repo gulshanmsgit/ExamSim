@@ -82,7 +82,13 @@ alankara, spelling, artha vyatyasa.
 
 ## 6. Plan for the FDA mode (steps, in order)
 
-**Status 10 Dec 2026: steps 1–3 built and pushed (8d85c0d); steps 4–6 built** (not committed yet).
+**Status 10 Dec 2026: steps 1–3 pushed (8d85c0d); steps 4–6 pushed (aa68d2c).**
+* Study plan banner: the Plan page shows Paper 1 weightage. It lists the average questions per area, the range, and ↑/↓ for
+  the last 4 papers, computed from `fda_analysis/gk_tally.tsv` by `make_fda_plan.py` (studyPlan.trend). A plan imported
+  earlier gets the trend from the pack on the site.
+* Step 4, more papers: KEA 2026 GK-1 NHK 11-01-2026 is typed in full (`pyq_kea2026_gk_nhk1.py`, 93 Q, 7 skipped).
+  Answers were worked out by ExamSim, because KEA published no key. Its loose copies in `p1_kx_pyq26.py` are skipped
+  automatically. Still loose-only: GK-2 NHK 25-01, GK-1 HK 22-02, GK-2 HK 09-05, GK-3 NHK 10-05.
 * Step 4 (part): the SDA GK 26-10-2026 and SDA KEC 27-10-2026 papers are typed in full, both version A1
   (`tools/pyq_sda2026_gk.py`, `pyq_sda2026_kec.py`). Answers come from KEA's key of 28 Oct, revised 4 Nov
   (`pyq_sda2026_keys.py`). Both papers are in pyq-p1 and in the KRIES/FDA previous-year sets

@@ -27,7 +27,7 @@ PYQ_PACKS = {
                "papers": ["pyq_klc2024_gk_p1", "pyq_klc2024_progr_p1", "pyq_klc2024_asst_p2",
                           "pyq_gttc2024_asst_gk", "pyq_gttc2024_kec",
                           "pyq_kea2025_gk_hk", "pyq_kea2026_gk3_hk",
-                          "pyq_sda2026_gk", "pyq_sda2026_kec"],
+                          "pyq_sda2026_gk", "pyq_sda2026_kec", "pyq_kea2026_gk_nhk1"],
                "name": "P1 · Previous-year papers — General Knowledge (KEA; official keys where published)"},
 }
 PYQ_SUBJECTS = {c["subject"] for c in PYQ_PACKS.values()}
