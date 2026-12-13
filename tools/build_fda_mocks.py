@@ -32,7 +32,8 @@ from packlib import build_pack  # noqa: E402
 SUBJECT = "FDA Full Mock Papers"
 T_REAL1, T_REAL2 = "Paper 1 – Real KEA Papers", "Paper 2 – Real KEA Papers"
 T_MOCK1, T_MOCK2 = "Paper 1 – FDA Mock Tests", "Paper 2 – FDA Mock Tests"
-TOPICS = [T_REAL1, T_REAL2, T_MOCK1, T_MOCK2]
+T_PRAC2 = "Paper 2 – Practice Papers (new KEA-pattern questions)"
+TOPICS = [T_REAL1, T_REAL2, T_MOCK1, T_MOCK2, T_PRAC2]
 SETTINGS = {"minPerQ": 1.2, "correct": 1, "wrong": "1/4", "blank": "1/4", "shuffleQ": False, "shuffleO": False}
 SETS = 3
 
@@ -70,6 +71,24 @@ def key(q):
 
 def load(f):
     return json.loads((PACKS / f).read_text(encoding="utf-8"))
+
+
+def practice_papers():
+    """Paper 2 practice papers written for ExamSim in KEA's pattern: tools/p2p_k<n>.py (Q1–35), p2p_e<n>.py (Q36–70), p2p_c<n>.py (Q71–100).
+    A paper is used only when all three parts are complete."""
+    import importlib
+    out = []
+    for n in range(1, 6):
+        qs = []
+        for sec, first, last in (("K", 1, 35), ("E", 36, 70), ("C", 71, 100)):
+            Q = importlib.import_module(f"p2p_{sec.lower()}{n}").Q
+            if sorted(Q) != list(range(first, last + 1)):
+                break
+            qs += [{"question": Q[i][0], "options": dict(zip("ABCD", Q[i][1])), "answer": "ABCD"[Q[i][2]], "explanation": Q[i][3],
+                    "subject": SECTION[sec]} for i in range(first, last + 1)]
+        if len(qs) == 100:
+            out.append((n, qs))
+    return out
 
 
 def keep(q, subject):
@@ -192,6 +211,8 @@ def main():
         {"name": T_MOCK1, "sets": [{"name": f"{n} · FDA Mock Set {n} – Paper 1 (General Knowledge)", "questions": balanced(p1)} for n, p1, _ in mocks]},
         {"name": T_MOCK2, "sets": [{"name": f"{n} · FDA Mock Set {n} – Paper 2 (Kannada, English, Computer)", "questions": balanced(p2)}
                                    for n, _, p2 in mocks]},
+        {"name": T_PRAC2, "sets": [{"name": f"{n} · FDA Paper 2 Practice Paper {n} (Kannada, English, Computer)", "questions": balanced(qs)}
+                                   for n, qs in practice_papers()]},
     ]
     for t in topics:
         for st in t["sets"]:
@@ -200,6 +221,7 @@ def main():
     desc = (f"Full-length FDA / SDA papers in KEA exam conditions (2 hours per 100 questions, −¼ for a wrong or blank answer; option E skips). "
             f"{n_real} real KEA Group-C style papers kept whole ({len(p1_real)} general-knowledge, {len(p2_real)} Kannada-English-Computer), and "
             f"FDA Mock Sets 1–{SETS}: Paper 1 in the shares KEA used in 10 Group-C GK papers, Paper 2 as 35 Kannada + 35 English + 30 Computer. "
+            f"Plus {len(practice_papers())} Paper 2 practice papers of newly written KEA-pattern questions, each answer explained option by option. "
             "The result screen breaks your score down by syllabus item / section.")
     pack = {"examsimPack": 1, "name": SUBJECT, "description": desc,
             "subjects": [{"name": SUBJECT, "icon": "📝", "settings": SETTINGS, "topics": topics}]}

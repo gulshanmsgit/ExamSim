@@ -125,7 +125,8 @@ def extra_subjects():
     for k, name, icon, _m, _t in P2_SUBJECTS:
         out[name] = {"icon": icon, "topics": p2_topic_names(k), "plan": p2_plan_ids(k), "sizes": {}, "size": 20, "anysize": True, "group": P2_GROUP}
     out["FDA Full Mock Papers"] = {"icon": "📝", "topics": ["Paper 1 – Real KEA Papers", "Paper 2 – Real KEA Papers", "Paper 1 – FDA Mock Tests",
-                                                         "Paper 2 – FDA Mock Tests"], "sizes": {}, "size": 100, "anysize": True,
+                                                         "Paper 2 – FDA Mock Tests",
+                                                         "Paper 2 – Practice Papers (new KEA-pattern questions)"], "sizes": {}, "size": 100, "anysize": True,
                                    "group": "④ FDA full mock papers"}  # tools/build_fda_mocks.py
     return out
 

@@ -105,6 +105,11 @@ alankara, spelling, artha vyatyasa.
   p2-fda-k/e/c (1,885 Q, including 180 new questions in p2_fda_kan/eng/comp.py and 200 real KEA KEC questions).
 * The study plan comes from `tools/make_fda_plan.py`, written to packs/fda-2027-plan.json: 11 Dec – 9 Jan, 139 rows, and the
   marks/weights pills.
+* Paper 2 practice papers (13 Dec 2026): `tools/p2p_k1…5.py` (Q1–35 Kannada), `p2p_e1…5.py` (Q36–70 English) and `p2p_c1…5.py`
+  (Q71–100 Computer) hold 500 new KEA-pattern questions. Each entry is `num: (question, [4 options], answer index, explanation)`.
+  The explanations name options by their text, never by letter, and say why each wrong option is wrong. There are no answer hints
+  in brackets. `build_fda_mocks.practice_papers()` puts them in the topic
+  'Paper 2 – Practice Papers (new KEA-pattern questions)' of fda-mock-papers.json. A paper is left out until all 100 are present.
 * To rebuild: `python tools/build_fda.py`, then `python tools/make_fda_plan.py`, `python tools/make_index.py` and
   `python tools/check_packs.py`.
 
